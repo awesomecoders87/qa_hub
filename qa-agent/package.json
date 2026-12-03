@@ -1,0 +1,27 @@
+{
+  "name": "self-learning-qa-agent",
+  "version": "1.0.0",
+  "description": "Self-learning Playwright QA agent: generates tests from specs, finds failures, proposes fixes (single or agent-vs-agent), and deploys only after human approval, under an industry-practice policy.",
+  "type": "module",
+  "bin": {
+    "qa": "./bin/qa.mjs"
+  },
+  "scripts": {
+    "qa": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "demo": "bash demo/run-demo.sh"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@playwright/test": "^1.65.2",
+    "diff": "^9.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/diff": "^7.0.2",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

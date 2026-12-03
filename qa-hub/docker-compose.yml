@@ -1,0 +1,36 @@
+# QA Hub with PostgreSQL. Requires Docker Desktop.
+#   1. Copy .env.example to .env and set POSTGRES_PASSWORD (any long random string)
+#   2. docker compose up -d
+#   3. Open http://localhost:4500
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: qahub
+      POSTGRES_USER: qahub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"   # reachable from this computer only (for the copy script and Grafana later)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qahub -d qahub"]
+      interval: 5s
+      retries: 10
+
+  hub:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://qahub:${POSTGRES_PASSWORD}@postgres:5432/qahub
+      HOST: 0.0.0.0
+      PORT: 4500
+    ports:
+      - "4500:4500"
+
+volumes:
+  pgdata:

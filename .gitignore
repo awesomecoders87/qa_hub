@@ -1,0 +1,21 @@
+# Tests for the client's live Relaya site: kept on this computer, not in this public repo
+relaya-qa/
+
+# Dependencies, secrets, local data and tool settings (each folder also has its own .gitignore)
+node_modules
+.env
+.env.*
+!.env.example
+.qa-agent/
+test-results/
+playwright-report/
+*.db
+*.db-shm
+*.db-wal
+*.log
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

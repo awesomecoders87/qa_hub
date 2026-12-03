@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Demo Shop</title>
+<style>body{font-family:system-ui;max-width:640px;margin:40px auto}li{margin:4px 0}.err{color:#b3261e}</style></head>
+<body>
+  <h1>Demo Shop</h1>
+  <section aria-label="Products"><ul id="products"></ul></section>
+  <section aria-label="Cart">
+    <h2>Cart</h2>
+    <ul id="cart"></ul>
+    <label>Discount code <input id="code" /></label>
+    <button id="apply">Apply</button>
+    <p id="code-error" class="err" role="alert"></p>
+    <dl>
+      <dt>Subtotal</dt><dd data-testid="subtotal"></dd>
+      <dt>Discount</dt><dd data-testid="discount"></dd>
+      <dt>Shipping</dt><dd data-testid="shipping"></dd>
+      <dt>Total</dt><dd data-testid="total"></dd>
+    </dl>
+  </section>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

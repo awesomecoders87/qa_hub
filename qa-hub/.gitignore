@@ -1,0 +1,30 @@
+# Dependencies (reinstalled with: npm.cmd install)
+node_modules
+
+# Secrets: .env holds settings and the database password. .env.example is the template to commit.
+.env
+.env.*
+!.env.example
+
+# The hub's database (users, password hashes, tokens, results) and backups
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.dump
+
+# Build output, logs, caches
+dist/
+coverage/
+*.log
+npm-debug.log*
+*.tsbuildinfo
+
+# Editor, OS and local tool settings
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

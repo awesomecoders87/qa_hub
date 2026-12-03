@@ -1,0 +1,41 @@
+# Dependencies (reinstalled with: npm.cmd install)
+node_modules
+
+# Secrets and local settings: never commit API keys or tokens
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# QA agent state, created in any project it runs on (runs, proposals, knowledge, audit log)
+.qa-agent/
+
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Build output, logs, caches
+dist/
+coverage/
+*.log
+npm-debug.log*
+*.tsbuildinfo
+.cache/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Editor, OS and local tool settings
+.claude/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

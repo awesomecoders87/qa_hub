@@ -1,0 +1,19 @@
+name: demo-shop
+baseURL: http://localhost:4173
+startCommand: node server.js
+featuresDir: qa/features
+testDir: qa/tests
+sourceGlobs:
+  - "src/**/*.js"
+  - "public/**/*.{js,html}"
+deployCommand: echo "🚀 deploying $QA_COMMIT from $QA_BRANCH to staging (demo)"
+flakyReruns: 1
+testTimeoutMs: 10000
+models:
+  default: claude-sonnet-5-5
+  judge: claude-opus-5-5
+arena:
+  agents:
+    - { name: surgeon,    strategy: surgeon }
+    - { name: root-cause, strategy: root-cause }
+    - { name: defensive,  strategy: defensive }

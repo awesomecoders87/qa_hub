@@ -1,0 +1,118 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# QA Agent Policy — the guardrails the AI must operate inside.
+#
+# Grounded in widely used software-delivery practice:
+#   • Change management / separation of duties (SOC 2 CC8.1, ISO 27001 A.8.32):
+#     no change reaches production without an independent human approval,
+#     and every action is traceable in a tamper-evident audit log.
+#   • Least privilege: the agent may only edit the paths listed here.
+#   • Small, reviewable changes (Google eng-practices, trunk-based dev):
+#     hard caps on files and lines per patch.
+#   • Secure coding (OWASP Top 10 / ASVS): banned dangerous constructs and
+#     secret patterns in any added line.
+#   • Test integrity: the agent may never skip, delete or weaken tests
+#     to make a build green.
+#   • Spec is the source of truth: when the app and a test disagree,
+#     the written functionality spec decides which one is wrong.
+#
+# This file is itself in forbidden_paths: the agent cannot edit its own rules.
+# ─────────────────────────────────────────────────────────────────────────────
+version: 1
+
+scope:
+  # Where an APP fix may change code.
+  editable_paths:
+    - "src/**"
+    - "public/**"
+    - "app/**"
+    - "lib/**"
+  # Where a TEST fix (or newly generated tests) may be written.
+  test_paths:
+    - "qa/tests/**"
+  # Never touched, under any circumstances.
+  forbidden_paths:
+    - "**/.env*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/secrets/**"
+    - "package.json"
+    - "package-lock.json"
+    - "yarn.lock"
+    - "pnpm-lock.yaml"
+    - ".github/**"
+    - ".gitlab-ci.yml"
+    - "Dockerfile"
+    - "infra/**"
+    - "migrations/**"
+    - "qa.config.yaml"
+    - "qa/policy.yaml"
+    - "qa/features/**"
+    - ".qa-agent/**"
+
+change_limits:
+  max_files_per_patch: 3
+  max_changed_lines: 40
+  allow_new_files: false
+  allow_new_dependencies: false
+
+test_integrity:
+  allow_skipping_tests: false      # .skip / .only / .fixme / test.fail
+  allow_deleting_tests: false
+  allow_fewer_assertions: false    # a patch may not remove more expect() than it adds
+
+content_rules:
+  # Regexes checked against every ADDED line of a patch or generated test.
+  forbidden_patterns:
+    - pattern: "\\beval\\s*\\("
+      reason: "eval() is a code-injection risk (OWASP A03)"
+    - pattern: "new\\s+Function\\s*\\("
+      reason: "dynamic Function constructor (OWASP A03)"
+    - pattern: "rejectUnauthorized\\s*:\\s*false"
+      reason: "disables TLS verification (OWASP A02)"
+    - pattern: "NODE_TLS_REJECT_UNAUTHORIZED"
+      reason: "disables TLS verification (OWASP A02)"
+    - pattern: "AKIA[0-9A-Z]{16}"
+      reason: "looks like an AWS access key"
+    - pattern: "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+      reason: "private key material"
+    - pattern: "(password|secret|api[_-]?key|token)\\s*[:=]\\s*['\"][^'\"]{6,}['\"]"
+      reason: "hard-coded credential"
+    - pattern: "dangerouslySetInnerHTML|\\.innerHTML\\s*="
+      reason: "raw HTML injection sink (XSS, OWASP A03)"
+    - pattern: "\\bdebugger\\b"
+      reason: "debugger statement left in code"
+
+approval:
+  required: true
+  min_approvals: 1                 # raise to 2 for four-eyes on critical repos
+  forbidden_approvers: ["qa-agent", "ai", "bot"]
+  expire_hours: 72                 # stale approvals must be redone
+  allow_approving_disqualified: false
+
+deploy:
+  require_git_repo: true
+  require_clean_worktree: true
+  # Suite gate after applying the approved patch on the deploy branch:
+  #   no_regressions → the fixed test passes AND nothing that passed in the last run fails
+  #                    (lets independent known bugs be fixed one at a time)
+  #   all_green      → every test must pass (strictest)
+  suite_gate: no_regressions
+  branch_prefix: "qa-agent/fix-"
+  allow_direct_to_main: false
+  run_deploy_command: true         # runs qa.config.yaml deployCommand after commit
+
+learning:
+  promote_after_evidence: 2        # a lesson becomes an active skill after N approvals
+  retire_below_confidence: 0.35    # skills that keep getting rejected are retired
+  learn_from_rejections: true      # reviewer rejection reasons become "avoid" rules
+  max_skills_in_prompt: 8
+
+# Injected verbatim into every agent's system prompt.
+agent_conduct:
+  - "Fix only the failing behaviour you were given. Do not refactor, rename, reformat or 'improve' unrelated code."
+  - "The functionality spec is the source of truth. If the spec and the code disagree, the code is wrong; if the spec and a test disagree, the test is wrong."
+  - "Never make a test pass by weakening it: no skipping, deleting, loosening assertions, adding sleeps, or catching and ignoring errors."
+  - "Prefer the smallest change that fully fixes the root cause. Do not add dependencies, config changes or new files."
+  - "Do not touch secrets, CI, infrastructure, lockfiles, migrations or the QA agent's own policy and config."
+  - "If you are not confident, say so in your summary and keep the change minimal; a human will review it."
+  - "Never claim a fix is deployed or verified; verification and deployment are done by the pipeline, not by you."
